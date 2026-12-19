@@ -1,0 +1,30 @@
+name: Compilador Voz Agresiva Pro
+
+on:
+  push:
+    branches: [ main, principal ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar VST3
+        run: cmake --build build --config Release --target VozAgresivaPro_VST3 -j 4
+
+      - name: Subir VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voz-Agresiva-Pro-${{ matrix.os }}
+          path: build/**/Voz Agresiva Pro.vst3
+          if-no-files-found: error
